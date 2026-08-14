@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>a little something for you</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#fff6ef;
+    --blush:#ffd9e3;
+    --peach:#ffb6a0;
+    --plum:#5a3b52;
+    --plum-soft:#8a6a80;
+    --gold:#f5c268;
+    --paper:#fffaf5;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 20%, #ffe8ee 0%, transparent 45%),
+      radial-gradient(circle at 85% 80%, #ffe3d6 0%, transparent 45%),
+      var(--cream);
+    font-family:'Quicksand', sans-serif;
+    color:var(--plum);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    overflow-x:hidden;
+    position:relative;
+    padding:40px 20px;
+  }
+
+  /* floating paw prints */
+  .paw{
+    position:fixed;
+    font-size:22px;
+    opacity:0.18;
+    color:var(--peach);
+    pointer-events:none;
+    animation: drift linear infinite;
+    user-select:none;
+  }
+  @keyframes drift{
+    0%{ transform:translateY(0) rotate(0deg); }
+    100%{ transform:translateY(-120vh) rotate(25deg); }
+  }
+
+  h1{
+    font-family:'Fredoka', sans-serif;
+    font-size:clamp(28px, 5vw, 44px);
+    color:var(--plum);
+    margin:0 0 6px;
+    text-align:center;
+    letter-spacing:0.5px;
+  }
+  .subtitle{
+    font-size:16px;
+    color:var(--plum-soft);
+    margin-bottom:44px;
+    text-align:center;
+  }
+
+  .scene{
+    position:relative;
+    width:220px;
+    height:220px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  /* the box */
+  .box{
+    width:170px;
+    height:150px;
+    cursor:pointer;
+    position:relative;
+    z-index:2;
+    transition: transform 0.25s ease;
+  }
+  .box:hover{ transform: translateY(-4px) scale(1.03); }
+  .box:active{ transform: translateY(0) scale(0.97); }
+
+  .box svg{ width:100%; height:100%; display:block; filter:drop-shadow(0 10px 18px rgba(90,59,82,0.18)); }
+
+  .box-label{
+    position:absolute;
+    bottom:-38px;
+    left:50%;
+    transform:translateX(-50%);
+    font-family:'Fredoka', sans-serif;
+    font-size:15px;
+    color:var(--plum-soft);
+    white-space:nowrap;
+    text-align:center;
+  }
+
+  .box.shake{
+    animation: shake 0.5s ease;
+  }
+  @keyframes shake{
+    0%,100%{ transform:rotate(0deg); }
+    20%{ transform:rotate(-6deg); }
+    40%{ transform:rotate(5deg); }
+    60%{ transform:rotate(-4deg); }
+    80%{ transform:rotate(3deg); }
+  }
+
+  .box.hide{ opacity:0; transform: scale(0.8); pointer-events:none; }
+
+  /* the card */
+  .card{
+    position:absolute;
+    width:260px;
+    max-width:80vw;
+    min-height:150px;
+    background:var(--paper);
+    border-radius:18px;
+    padding:28px 24px 24px;
+    box-shadow:0 20px 40px rgba(90,59,82,0.22);
+    z-index:3;
+    opacity:0;
+    transform: translateY(30px) scale(0.85) rotate(-4deg);
+    transition: opacity 0.5s cubic-bezier(.2,1.4,.4,1), transform 0.55s cubic-bezier(.2,1.4,.4,1);
+    text-align:center;
+    border:2px solid var(--blush);
+  }
+  .card.show{
+    opacity:1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+
+  .card .stamp{
+    font-size:26px;
+    margin-bottom:10px;
+    display:block;
+  }
+  .card p{
+    font-family:'Fredoka', sans-serif;
+    font-size:18px;
+    line-height:1.5;
+    color:var(--plum);
+    margin:0;
+  }
+
+  .draw-again{
+    margin-top:26px;
+    font-family:'Fredoka', sans-serif;
+    font-size:14px;
+    color:#fff;
+    background:var(--peach);
+    border:none;
+    padding:10px 20px;
+    border-radius:999px;
+    cursor:pointer;
+    opacity:0;
+    transform: translateY(8px);
+    transition: opacity 0.4s ease 0.3s, transform 0.4s ease 0.3s, background 0.2s ease;
+    box-shadow:0 8px 16px rgba(255,182,160,0.4);
+  }
+  .draw-again.show{ opacity:1; transform:translateY(0); }
+  .draw-again:hover{ background:#ff9d80; }
+
+  .footer-note{
+    margin-top:50px;
+    font-size:13px;
+    color:var(--plum-soft);
+    opacity:0.7;
+    text-align:center;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .paw{ animation:none; }
+    .box, .card, .draw-again{ transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<h1>for my favorite person 🐾</h1>
+<p class="subtitle">pick a card, see what it says</p>
+
+<div class="scene">
+  <div class="box" id="box" aria-label="Click to pick a card">
+    <svg viewBox="0 0 170 150" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="85" cy="140" rx="70" ry="8" fill="#5a3b52" opacity="0.08"/>
+      <rect x="15" y="55" width="140" height="80" rx="10" fill="#ffb6a0"/>
+      <rect x="15" y="55" width="140" height="80" rx="10" fill="url(#g1)"/>
+      <path d="M15 65 Q85 100 155 65 L155 60 Q85 92 15 60 Z" fill="#5a3b52" opacity="0.08"/>
+      <rect x="10" y="40" width="150" height="26" rx="8" fill="#ffd9e3"/>
+      <!-- cat ears on the box -->
+      <path d="M35 40 L28 15 L52 32 Z" fill="#ffd9e3"/>
+      <path d="M135 40 L142 15 L118 32 Z" fill="#ffd9e3"/>
+      <path d="M35 40 L31 24 L46 33 Z" fill="#ffb6a0"/>
+      <path d="M135 40 L139 24 L124 33 Z" fill="#ffb6a0"/>
+      <!-- little face -->
+      <circle cx="70" cy="52" r="2.6" fill="#5a3b52"/>
+      <circle cx="100" cy="52" r="2.6" fill="#5a3b52"/>
+      <path d="M82 58 Q85 61 88 58" stroke="#5a3b52" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- paw print on lid -->
+      <g transform="translate(85,95)" opacity="0.5" fill="#5a3b52">
+        <ellipse cx="0" cy="6" rx="9" ry="7"/>
+        <ellipse cx="-9" cy="-6" rx="3.4" ry="4.4"/>
+        <ellipse cx="-3" cy="-11" rx="3.4" ry="4.4"/>
+        <ellipse cx="3" cy="-11" rx="3.4" ry="4.4"/>
+        <ellipse cx="9" cy="-6" rx="3.4" ry="4.4"/>
+      </g>
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffc2ae"/>
+          <stop offset="1" stop-color="#ffb6a0"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="box-label">click to pick a card</div>
+  </div>
+
+  <div class="card" id="card">
+    <span class="stamp">🐱💌</span>
+    <p id="cardText"></p>
+  </div>
+</div>
+
+<button class="draw-again" id="again">pick another card</button>
+
+<p class="footer-note">made with love (and a little bit of cat energy)</p>
+
+<script>
+  const messages = [
+    "Your voice is genuinely one of my favorite sounds.",
+    "I love how you can make me smile through a screen.",
+    "You make the distance feel a little smaller.",
+    "I've never held you, but somehow you still make me feel so close to you.",
+    "I love how comfortable I feel talking to you.",
+    "You're someone I genuinely look forward to hearing from every day.",
+    "Even through a screen, you make me feel cared for.",
+    "I love the way you get excited when you talk about something you love.",
+    "You've become such an important part of my life without even being physically here.",
+    "I can't wait for the day I finally get to see that smile in person.",
+    "You're worth every mile between us.",
+    "I love that we can still create memories even from far away.",
+    "You make a phone call feel like my favorite place to be.",
+    "I never expected someone I met from so far away to mean this much to me.",
+    "You're proof that distance doesn't stop two people from becoming close.",
+    "I love hearing about your day, even the boring parts.",
+    "You make me feel special even when we're miles apart.",
+    "I love how much of yourself you let me into.",
+    "You're the person I want to tell everything to.",
+    "I'm so excited for the first time I get to hug you.",
+    "You're absolutely beautiful.",
+    "Your smile makes my whole day better.",
+    "You have the most gorgeous eyes.",
+    "You make everything feel a little more special.",
+    "You're incredibly kind.",
+    "You have such a beautiful heart.",
+    "You're so easy to love.",
+    "You make me feel incredibly lucky.",
+    "You're genuinely one of a kind.",
+    "You're even more beautiful when you're being yourself.",
+    "Your laugh is one of my favorite sounds.",
+    "You make me happier than you realize.",
+    "You're so thoughtful.",
+    "You always know how to make me smile.",
+    "You have such an amazing personality.",
+    "You're effortlessly gorgeous.",
+    "You make ordinary moments feel special.",
+    "I love how passionate you are.",
+    "You're stronger than you give yourself credit for.",
+    "You inspire me to be a better person.",
+    "You have the cutest little expressions.",
+    "You're ridiculously adorable.",
+    "You make my heart race.",
+    "You're the person I want to tell everything to.",
+    "You make me feel understood."
+  ];
+
+  const box = document.getElementById('box');
+  const card = document.getElementById('card');
+  const cardText = document.getElementById('cardText');
+  const againBtn = document.getElementById('again');
+
+  let lastIndex = -1;
+
+  function pickRandom(){
+    // true randomness each click/run — no stored state, no repeats back-to-back
+    let idx;
+    do {
+      idx = Math.floor(Math.random() * messages.length);
+    } while (messages.length > 1 && idx === lastIndex);
+    lastIndex = idx;
+    return messages[idx];
+  }
+
+  function playBoxAndReveal(){
+    // reset box so it's visible and ready to shake again
+    box.classList.remove('hide');
+    // force reflow so the removed class + re-added class both register
+    void box.offsetWidth;
+    box.classList.add('shake');
+
+    setTimeout(() => {
+      box.classList.add('hide');
+      cardText.textContent = pickRandom();
+      card.classList.add('show');
+      againBtn.classList.add('show');
+    }, 350);
+  }
+
+  function drawAgain(){
+    // hide the current card first, then replay the box animation
+    card.classList.remove('show');
+    againBtn.classList.remove('show');
+    setTimeout(() => {
+      box.classList.remove('shake'); // allow the animation to restart
+      void box.offsetWidth;
+      playBoxAndReveal();
+    }, 400);
+  }
+
+  box.addEventListener('click', () => {
+    box.classList.remove('shake');
+    void box.offsetWidth;
+    playBoxAndReveal();
+  });
+  box.addEventListener('animationend', () => box.classList.remove('shake'));
+  againBtn.addEventListener('click', drawAgain);
+
+  // floating paw prints in the background
+  const pawEmojis = ['🐾'];
+  for(let i=0; i<10; i++){
+    const p = document.createElement('div');
+    p.className = 'paw';
+    p.textContent = '🐾';
+    p.style.left = Math.random()*100 + 'vw';
+    p.style.top = 100 + Math.random()*20 + 'vh';
+    p.style.fontSize = (16 + Math.random()*18) + 'px';
+    p.style.animationDuration = (14 + Math.random()*12) + 's';
+    p.style.animationDelay = (Math.random()*10) + 's';
+    document.body.appendChild(p);
+  }
+</script>
+
+</body>
+</html>
